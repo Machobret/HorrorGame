@@ -20,6 +20,7 @@ namespace HorrorGame.Lighting
 
         private static AtmosphericFog owner;
         internal static Camera PlayerEnvelopeCamera { get; set; }
+        internal static float TutorialWalkoutFog { private get; set; }
         private static Camera dispersalCamera;
         private static Color dispersalColor;
         internal static float TutorialDispersal { private get; set; }
@@ -121,7 +122,14 @@ namespace HorrorGame.Lighting
                     cameraFogStates.Add(camera, FogState.Capture());
                 // The map renders meshes into a texture. Disable surface fog as
                 // well as the sky override, then restore before the world camera.
-                RenderSettings.fog = false;
+                float walkout = camera == PlayerEnvelopeCamera ? TutorialWalkoutFog : 0f;
+                RenderSettings.fog = walkout > 0f;
+                if (walkout > 0f)
+                {
+                    RenderSettings.fogMode = FogMode.ExponentialSquared;
+                    RenderSettings.fogColor = camera.backgroundColor;
+                    RenderSettings.fogDensity = walkout * .25f;
+                }
                 return;
             }
             if (camera == dispersalCamera && TutorialDispersal < 1f)

@@ -44,6 +44,7 @@ namespace HorrorEngine
             uiFade = UIManager.Get<UIFade>(true);
             if (transition.FadeIn && uiFade)
                 yield return uiFade.Fade(1f, 0f, transition.FadeInDuration);
+            MessageBuffer<SceneTransitionEndMessage>.Dispatch();
 
         }
     }

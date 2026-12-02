@@ -118,6 +118,24 @@ namespace HorrorEngine
 
         // --------------------------------------------------------------------
 
+#if UNITY_EDITOR
+        private PlayerSpawnPoint m_EditorTutorialSpawn;
+
+        private void Start()
+        {
+            if (!m_EditorTutorialSpawn) return;
+            const string leverPath = "Assets/Game/Environment/ElectricalBox/ElectricityBox_PrefabLever.fbx";
+            Mesh lever = null;
+            foreach (var asset in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(leverPath))
+                if (asset is Mesh mesh)
+                {
+                    lever = mesh;
+                    break;
+                }
+            HorrorGame.Chapter1.FogMovementTutorial.Begin(Player, m_EditorTutorialSpawn, lever);
+        }
+#endif
+
         private void InitializeCharacters()
         {
             Debug.Assert(Characters.Count > 0, "The character list is empty");
@@ -237,7 +255,17 @@ namespace HorrorEngine
             
             if (spawnPoint)
             {
-                if (initialState && HorrorGame.Chapter1.FogMovementTutorial.LoadingNewGame &&
+                bool tutorialStart = HorrorGame.Chapter1.FogMovementTutorial.LoadingNewGame;
+#if UNITY_EDITOR
+                if (initialState && spawnPoint.gameObject.scene.name == "1stLevel_Integrated" &&
+                    UnityEditor.SessionState.GetBool(HorrorGame.Chapter1.FogMovementTutorial.EditorLaunchKey, false))
+                {
+                    UnityEditor.SessionState.EraseBool(HorrorGame.Chapter1.FogMovementTutorial.EditorLaunchKey);
+                    m_EditorTutorialSpawn = spawnPoint.GetComponent<PlayerSpawnPoint>();
+                    tutorialStart |= m_EditorTutorialSpawn != null;
+                }
+#endif
+                if (initialState && tutorialStart &&
                     spawnPoint.gameObject.scene.name == "1stLevel_Integrated")
                     player.PlaceAt(HorrorGame.Chapter1.FogMovementTutorial.StagingPosition, spawnPoint.rotation);
                 else

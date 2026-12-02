@@ -127,7 +127,7 @@ namespace HorrorEngine
                 {
                     GameManager.Instance.SwitchCharacter(m_CharacterOverride ? m_CharacterOverride : m_SpawnCharacter, spawnPoint.transform);
                     if (runTutorial && spawnPoint.gameObject.scene.name == "1stLevel_Integrated")
-                        HorrorGame.Chapter1.FogMovementTutorial.Begin(GameManager.Instance.Player, spawnPoint, m_TutorialLeverMesh);
+                        HorrorGame.Chapter1.FogMovementTutorial.Begin(GameManager.Instance.Player, spawnPoint, m_TutorialLeverMesh, waitForEntryFade: true);
                 }
                 m_CharacterOverride = null;
             }
